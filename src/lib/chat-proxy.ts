@@ -26,7 +26,7 @@ export async function forwardToChat(request: Request, path: string, method: "GET
  * SameSite=Lax setting already stops that in modern browsers; checking the Origin header
  * is a second lock on the same door.
  */
-function isSameSite(request: Request): boolean {
+export function isSameSite(request: Request): boolean {
   const origin = request.headers.get("origin");
   if (!origin) return request.method === "GET";
   try {

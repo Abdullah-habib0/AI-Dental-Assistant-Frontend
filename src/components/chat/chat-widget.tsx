@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
-import { AlertTriangle, ArrowUp, Clock, MessageCircle, RotateCcw, Sparkles, X } from "lucide-react";
+import dynamic from "next/dynamic";
+import { AlertTriangle, ArrowUp, Clock, MessageCircle, Phone, RotateCcw, Sparkles, X } from "lucide-react";
 
 import { useChat } from "@/components/chat/chat-context";
 import { Markdown } from "@/components/chat/markdown";
@@ -14,6 +15,10 @@ type Message = { role: "patient" | "assistant"; content: string; urgency?: Urgen
 
 const STORAGE_KEY = "bright-smile:conversation-id";
 const MAX_LENGTH = 2000; // the backend's limit
+const voiceEnabled = process.env.NEXT_PUBLIC_VOICE_ENABLED === "true";
+const VoiceCall = dynamic(() => import("@/components/voice/voice-call"), {
+  loading: () => <p className="p-5 text-sm" role="status">Loading voice controls…</p>,
+});
 
 const SUGGESTIONS = [
   "What are your opening hours?",
@@ -41,7 +46,12 @@ function storeId(id: string | null) {
 }
 
 export function ChatWidget() {
-  const { isOpen, open, close, draft: input, setDraft: setInput } = useChat();
+  const { isOpen, open, close: closeChat, draft: input, setDraft: setInput } = useChat();
+  const [voice, setVoice] = useState(false);
+  const close = useCallback(() => {
+    setVoice(false);
+    closeChat();
+  }, [closeChat]);
   const [messages, setMessages] = useState<Message[]>([]);
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
@@ -66,8 +76,8 @@ export function ChatWidget() {
   }, []);
 
   useEffect(() => {
-    if (isOpen) inputRef.current?.focus();
-  }, [isOpen]);
+    if (isOpen && !voice) inputRef.current?.focus();
+  }, [isOpen, voice]);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
@@ -162,9 +172,11 @@ export function ChatWidget() {
         </span>
         <div className="mr-auto leading-tight">
           <p className="font-medium">{site.name}</p>
-          <p className="text-xs text-primary-foreground/75">Assistant · answers and books appointments</p>
+          <p className="text-xs text-primary-foreground/75">
+            {voice ? "AI receptionist · voice demo" : "Assistant · answers and books appointments"}
+          </p>
         </div>
-        {messages.length > 0 && (
+        {!voice && messages.length > 0 && (
           <Button
             variant="ghost"
             size="icon-sm"
@@ -187,6 +199,19 @@ export function ChatWidget() {
         </Button>
       </header>
 
+      {voiceEnabled && (
+        <div className="grid grid-cols-2 gap-1 border-b p-2" role="group" aria-label="How to talk">
+          <Button variant={voice ? "ghost" : "secondary"} aria-pressed={!voice} onClick={() => setVoice(false)}>
+            <MessageCircle /> Chat
+          </Button>
+          <Button variant={voice ? "secondary" : "ghost"} aria-pressed={voice} onClick={() => setVoice(true)}>
+            <Phone /> Voice
+          </Button>
+        </div>
+      )}
+
+      {voice && <VoiceCall onChat={() => setVoice(false)} />}
+      <div className={voice ? "hidden" : "contents"}>
       <div className="flex-1 space-y-3 overflow-y-auto bg-background/60 px-4 py-4" aria-live="polite">
         <AssistantBubble>
           <p className="leading-relaxed">
@@ -265,6 +290,7 @@ export function ChatWidget() {
           An AI assistant - it can make mistakes and can&apos;t give medical advice. In an emergency, call 999.
         </p>
       </form>
+      </div>
     </section>
   );
 }
