@@ -38,4 +38,7 @@ the server at runtime.
 Set the same three variables on the host, using an HTTPS API origin reachable
 from the hosted website. Keep database credentials, Groq and LiveKit keys,
 and the voice service secret in their respective backend services. The browser
-receives a short-lived room token from `/api/voice/token`.
+receives a short-lived room token from `/api/voice/token`. The server forwards the current
+login to FastAPI when creating the room. Signed-in callers can manage their account
+appointments. Guests use the fictional mobile number they booked with. Changes
+require a completed spoken summary and a separate, explicit confirmation.

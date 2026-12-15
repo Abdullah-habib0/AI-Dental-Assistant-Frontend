@@ -200,7 +200,7 @@ export default function VoiceCall({ onChat }: { onChat: () => void }) {
           {muted && phase === "listening" ? "Microphone muted" : messages[phase]}
         </h2>
         <p className="max-w-72 text-sm leading-relaxed text-muted-foreground">
-          This AI demo answers questions about a fictional clinic. Use made-up details. For appointments, use text chat.
+          Ask questions or book, move and cancel appointments by voice. This clinic is fictional. Use made-up details.
         </p>
         {needsAudio && room && (
           <Button variant="outline" onClick={() => void room.startAudio().catch(() => setNeedsAudio(true))}>
