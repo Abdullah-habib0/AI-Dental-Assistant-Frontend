@@ -71,8 +71,8 @@ function FooterFrame({ children }: { children: React.ReactNode }) {
       </div>
       <div className="border-t">
         <p className="mx-auto max-w-6xl px-4 py-5 text-xs sm:px-6">
-          {site.name} is a fictional practice, built as a software portfolio project. Nothing on this site is
-          medical advice.
+          Portfolio demo. Please use sample details. Bookings are for demonstration only.
+          This site does not provide medical advice.
         </p>
       </div>
     </footer>
