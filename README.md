@@ -1,36 +1,41 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Bright Smile Dental website
 
-## Getting Started
+This repository contains the Next.js website for a fictional dental clinic.
+It includes the clinic pages, account and appointment screens, chat, and the
+optional browser voice client. FastAPI and the LiveKit worker live in the
+[AI Dental Assistant repository](https://github.com/Abdullah-habib0/AI-dental-assistant).
 
-First, run the development server:
+## Local setup
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+Use Node.js 20.9 or newer and npm. Run these commands from the website repository
+in PowerShell. Copy the example only on a fresh checkout.
+
+```powershell
+npm.cmd ci
+if (-not (Test-Path .env.local)) { Copy-Item .env.example .env.local }
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Configure `.env.local` before starting the site.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Variable | Value |
+| --- | --- |
+| `API_URL` | FastAPI origin, such as `http://127.0.0.1:8000`. The server adds `/api/v1`. |
+| `FRONTEND_SECRET` | Same secret as the FastAPI environment. Keep it server-side. |
+| `NEXT_PUBLIC_VOICE_ENABLED` | Set to `true` before building to show the voice controls. Defaults to `false`. |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Start FastAPI in a separate terminal. Run `npm.cmd run dev` here and open
+[localhost on port 3000](http://localhost:3000). A browser call also needs a
+configured backend with voice enabled and an active LiveKit receptionist.
+Use fictional data for testing.
 
-## Learn More
+## Build and deploy
 
-To learn more about Next.js, take a look at the following resources:
+Run `npm.cmd run lint` and `npm.cmd run build`. Use `npm.cmd start` to serve
+the production build. Deploy the repository root on a host with a Next.js
+server. Server Actions, login cookies and the chat and voice routes require
+the server at runtime.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Set the same three variables on the host, using an HTTPS API origin reachable
+from the hosted website. Keep database credentials, Groq and LiveKit keys,
+and the voice service secret in their respective backend services. The browser
+receives a short-lived room token from `/api/voice/token`.
